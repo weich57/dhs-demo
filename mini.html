@@ -410,6 +410,37 @@ body.subpage .wx-back { display: flex; }
       <div class="card" id="traceMiss" style="display:none;text-align:center;color:var(--muted);font-size:12.5px">未查到该箱码，请核对箱子侧面喷码</div>
     </div>
 
+    <!-- ============ 二级页：货源详情 ============ -->
+    <div class="subpage" id="sp-srcDetail">
+      <div class="card" id="srcCard"></div>
+      <div class="card">
+        <b style="font-size:13.5px">采摘与分拣</b>
+        <div class="tl" id="srcTl"></div>
+        <div class="photo-box" style="margin-top:8px">
+          <div>过磅照</div><div>封箱照</div><div>装车照</div>
+        </div>
+      </div>
+      <div class="btn-main" onclick="goSrcTrace()">一键查这批桃的箱码</div>
+    </div>
+
+    <!-- ============ 二级页：订单详情 ============ -->
+    <div class="subpage" id="sp-ordDetail">
+      <div class="card" id="ordTop"></div>
+      <div class="card">
+        <b style="font-size:13.5px">资金托管 · 分批放款</b>
+        <div id="ordEscrow" style="margin-top:10px"></div>
+      </div>
+      <div class="card">
+        <b style="font-size:13.5px">验货留证</b>
+        <div class="photo-box" style="margin-top:8px">
+          <div>过磅照</div><div>封箱照</div><div>装车照</div>
+        </div>
+        <p class="note" style="margin-top:10px">村分拣点统一过磅、封箱、拍照留证；如对验货有异议，可点击下方「争议处理」，货款临时冻结。</p>
+      </div>
+      <div class="btn-line" id="ordBadBtn" style="display:none" onclick="toast('坏果提交已受理 · 24 小时内从托管尾款赔付')">坏果理赔</div>
+      <div class="btn-line" id="ordDispBtn" style="display:none" onclick="toast('争议处理提交 · 货款已临时冻结，村委与平台共同核实')">争议处理</div>
+    </div>
+
   </div>
 
   <div class="tabbar">
@@ -446,7 +477,11 @@ function todayStr() { return new Date().toISOString().slice(0, 10); }
 
 /* ================= Tab 与二级页 ================= */
 const TITLES = { home: '大华山大桃', source: '货源', stats: '经营数据' };
-const SUB_TITLES = { detail: '商品详情', checkout: '确认订单', orders: '我的订单', publish: '发布货源', trace: '一物一码溯源' };
+const SUB_TITLES = {
+  detail: '商品详情', checkout: '确认订单', orders: '我的订单',
+  publish: '发布货源', trace: '一物一码溯源',
+  srcDetail: '货源详情', ordDetail: '订单详情'
+};
 const pageStack = [];
 
 function switchTab(name) {
@@ -459,6 +494,11 @@ function switchTab(name) {
   if (name === 'home') renderOrdCnt();
 }
 
+/* ================= 货源详情 ================= */
+let srcIdx = 0, ordIdx = 0;
+function pickSrc(i) { srcIdx = i; }
+function pickOrd(i) { ordIdx = i; }
+
 function openPage(name) {
   const sp = $('#sp-' + name);
   if (!sp) return;
@@ -469,6 +509,89 @@ function openPage(name) {
   document.body.classList.add('subpage');
   document.getElementById('pages').scrollTop = 0;
   if (name === 'orders') renderOrders();
+  if (name === 'srcDetail') renderSrcDetail();
+  if (name === 'ordDetail') renderOrdDetail();
+}
+
+function renderSrcDetail() {
+  const list = allSrc();
+  const s = list[srcIdx] || list[0];
+  $('#srcCard').innerHTML = `
+    <div class="src-top"><b>${s.farmer} · ${s.v}</b>
+      <span class="badge ${s.state === 'on' ? 'on' : 'grey'}">${s.state === 'on' ? '在售' : '已订完'}</span></div>
+    <div class="src-grid">
+      <span>数量<b>${s.jin.toLocaleString()} 斤</b></span>
+      <span>定价<b>¥${s.price}/斤</b></span>
+      <span>采收<b>${s.date}</b></span>
+      <span>地块<b>${s.land}</b></span>
+      ${s.help ? `<span>帮卖<b>佣金 ${s.com}%</b></span>` : ''}
+      <span>联系方式<b>138****6688</b></span>
+    </div>
+    <p class="note" style="margin-top:10px">${s.farmer} 家在大华山村，已在村集体登记备案；${s.v} 产自 ${s.land}，村分拣点统一验货封箱。</p>`;
+  $('#srcTl').innerHTML = `
+    <div class="tl-i"><div class="tl-dot"></div><div><b>06:30 采摘</b><small>${s.farmer} · ${s.land} · 人工采选八成熟</small></div></div>
+    <div class="tl-i"><div class="tl-dot"></div><div><b>08:45 分拣过磅</b><small>村分拣点 · 验货员 刘志强 · 毛重 ${(s.jin / 1000).toFixed(2)} 吨</small></div></div>
+    <div class="tl-i"><div class="tl-dot"></div><div><b>09:00 封箱贴码</b><small>标准冷链箱 · 箱码绑定本批货源</small></div></div>
+    <div class="tl-i"><div class="tl-dot"></div><div><b>15:00 冷链发出</b><small>当日采摘当日发 · 京津冀次日达</small></div></div>`;
+}
+function goSrcTrace() {
+  const s = allSrc()[srcIdx] || SEED_SRC[0];
+  const code = 'DHS-tao' + ((s.farmer.charCodeAt(0) + s.v.charCodeAt(0)) % 9000 + 1000);
+  $('#codeInput').value = code;
+  pageStack.length = 0;
+  $$('.subpage').forEach((s) => s.classList.remove('active'));
+  document.body.classList.remove('subpage');
+  pageStack.push('trace');
+  $('#sp-trace').classList.add('active');
+  $('#navTitle').textContent = '一物一码溯源';
+  doTrace();
+}
+
+/* ================= 订单详情 ================= */
+function renderOrdDetail() {
+  const list = allOrders();
+  const o = list[ordIdx] || list[0];
+  const amt = o.amt;
+  const stages = [
+    { t: '已支付', desc: '货款已进银行存管专户', tPct: 10 },
+    { t: '分拣验货', desc: '村分拣点统一过磅封箱', tPct: 30 },
+    { t: '买家收货', desc: '买家确认收货后放款 60%', tPct: 70 },
+    { t: '售后期满', desc: '售后期满放最后 20%', tPct: 100 }
+  ];
+  const now = stages[Math.min(o.status, 3)];
+
+  $('#ordTop').innerHTML = `
+    <div class="order-top"><span>${o.id}</span><span class="badge ${STAGES[o.status].c}">${STAGES[o.status].t}</span></div>
+    <div class="order-mid">
+      <img src="assets/peach-main.jpg">
+      <div><b>${o.name}</b><small>× ${o.qty} · ¥${o.amt} · ${o.time}</small></div>
+    </div>
+    <div class="tl">
+      ${stages.map((s, i) => `
+        <div class="tl-i">
+          <div class="tl-dot" style="background:${i <= o.status ? 'var(--green)' : '#d5d8d4'}"></div>
+          <div><b>${s.t}</b><small>${s.desc}${i === o.status ? ' · 当前' : ''}</small></div>
+        </div>`).join('')}
+    </div>`;
+
+  const paid20 = Math.round(amt * 0.2), paid60 = Math.round(amt * 0.6), paid20b = amt - paid20 - paid60;
+  let bar = `<div style="position:relative;height:18px;background:#f0f1ef;border-radius:9px;overflow:hidden;margin:4px 0 10px">`;
+  let released = 0, escrow = amt;
+  if (o.status >= 1) { bar += `<div style="position:absolute;left:0;top:0;height:100%;width:20%;background:var(--green)"></div>`; released = paid20; escrow -= paid20; }
+  if (o.status >= 2) { bar += `<div style="position:absolute;left:20%;top:0;height:100%;width:60%;background:rgba(44,95,74,.55)"></div>`; released += paid60; escrow -= paid60; }
+  if (o.status >= 3) { bar += `<div style="position:absolute;left:80%;top:0;height:100%;width:20%;background:rgba(44,95,74,.25)"></div>`; released += paid20b; escrow -= paid20b; }
+  bar += `</div>`;
+  $('#ordEscrow').innerHTML = `
+    ${bar}
+    <div style="display:flex;justify-content:space-between;font-size:12px;color:#4a5250">
+      <span>总货款 <b style="color:var(--red)">¥${amt}</b></span>
+      <span>已放 <b style="color:var(--green)">¥${released}</b></span>
+      <span>托管中 <b>¥${escrow}</b></span>
+    </div>
+    <div class="note" style="margin-top:10px">资金路径：买家支付 → 银行存管专户 → 分拣验货通过放 20% → 买家收货放 60% → 售后期满放最后 20%。村集体账号可查每笔流水。</div>`;
+
+  $('#ordBadBtn').style.display = (o.status >= 2 && o.status < 3) ? 'block' : 'none';
+  $('#ordDispBtn').style.display = (o.status >= 0 && o.status < 3) ? 'block' : 'none';
 }
 function closeSub() {
   const name = pageStack.pop();
@@ -583,9 +706,9 @@ function allOrders() { return load('xlb_mini_orders', []).concat(SEED_ORDERS); }
 function renderOrders() {
   const list = allOrders();
   $('#ordEmpty').style.display = list.length ? 'none' : 'block';
-  $('#ordList').innerHTML = list.map((o) => {
+  $('#ordList').innerHTML = list.map((o, i) => {
     const st = STAGES[o.status] || STAGES[0];
-    return `<div class="order-item">
+    return `<div class="order-item" style="cursor:pointer" onclick="pickOrd(${i});openPage('ordDetail')">
       <div class="order-top"><span>${o.id}</span><span class="badge ${st.c}">${st.t}</span></div>
       <div class="order-mid">
         <img src="assets/peach-main.jpg">
@@ -619,8 +742,8 @@ function renderSource() {
   $('#stFarmers').textContent = new Set(on.map((s) => s.farmer)).size;
   $('#stJin').textContent = on.reduce((a, s) => a + s.jin, 0).toLocaleString();
   $('#stHelp').textContent = on.filter((s) => s.help).length;
-  $('#srcList').innerHTML = list.map((s) => `
-    <div class="src-item">
+  $('#srcList').innerHTML = list.map((s, i) => `
+    <div class="src-item" style="cursor:pointer" onclick="pickSrc(${i});openPage('srcDetail')">
       <div class="src-top">
         <b>${s.farmer} · ${s.v}</b>
         <span class="badge ${s.state === 'on' ? 'on' : 'grey'}">${s.state === 'on' ? '在售' : '已订完'}</span>
@@ -753,14 +876,21 @@ function renderStats() {
     ['白桃', 45], ['黄桃', 20], ['油桃', 18], ['蟠桃', 12], ['油蟠桃', 5]
   ];
   $('#varietyBars').innerHTML = V.map(([n, p]) => `
-    <div class="bar-row"><span>${n}</span><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div><small>${p}%</small></div>`).join('');
+    <div class="bar-row" style="cursor:pointer" data-v="${n}" onclick="pickVariety('${n}')">
+      <span>${n}</span><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div><small>${p}%</small>
+    </div>`).join('');
 
   const miniPct = 62;
   $('#chanBox').innerHTML = `
-    <div class="chan-row"><div class="t"><span>小程序直购</span><b>${miniPct}%</b></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${miniPct}%;background:#2c5f4a"></div></div></div>
-    <div class="chan-row"><div class="t"><span>微信分享链接</span><b>${100 - miniPct}%</b></div>
-      <div class="bar-track"><div class="bar-fill" style="width:${100 - miniPct}%;background:#c08a3e"></div></div></div>`;
+    <div class="chan-row" style="cursor:pointer" data-c="mini" onclick="pickChan('mini')">
+      <div class="t"><span>小程序直购</span><b>${miniPct}%</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${miniPct}%;background:#2c5f4a"></div></div>
+    </div>
+    <div class="chan-row" style="cursor:pointer" data-c="wx" onclick="pickChan('wx')">
+      <div class="t"><span>微信分享链接</span><b>${100 - miniPct}%</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${100 - miniPct}%;background:#c08a3e"></div></div>
+    </div>
+    <div id="stDetail" class="note" style="margin-top:12px;display:none"></div>`;
 
   const feed = [
     ['王建国 · 白桃 3,000 斤 · 东坡 3 区', '今日 08:12'],
@@ -768,6 +898,44 @@ function renderStats() {
     ['张长顺 · 油桃 4,200 斤 · 西梁 1 区', '昨日 16:30']
   ];
   $('#feedBox').innerHTML = feed.map(([t, tm]) => `<div class="feed-i"><span>${t}</span><small>${tm}</small></div>`).join('');
+}
+
+/* ================= 数据明细点击 ================= */
+function pickVariety(n) {
+  $$('#varietyBars .bar-row').forEach((r) => {
+    r.style.background = r.dataset.v === n ? 'rgba(44,95,74,.08)' : 'transparent';
+    r.style.borderRadius = r.dataset.v === n ? '6px' : '0';
+  });
+  const detail = $('#stDetail');
+  detail.style.display = 'block';
+  const passed = new Date().getDate();
+  const pctMap = { '白桃': 45, '黄桃': 20, '油桃': 18, '蟠桃': 12, '油蟠桃': 5 };
+  const daily = Array.from({ length: passed }, (_, i) => {
+    const base = pctMap[n] * 0.35 + Math.sin(i / 4) * 8 + (i > passed - 7 ? 10 : 0);
+    return Math.max(0, Math.round(base));
+  });
+  detail.innerHTML = `<b>${n} · 本月每日成交（单位：¥ 元 / 日）</b>
+    <div style="margin-top:8px">${svgLine(daily, { label: '日', ylabel: '元' })}</div>
+    <small>合计 ¥${daily.reduce((a, x) => a + x, 0).toLocaleString()} · 最高日 ¥${Math.max(...daily)}</small>`;
+}
+function pickChan(c) {
+  $$('#chanBox .chan-row').forEach((r) => {
+    r.style.background = r.dataset.c === c ? 'rgba(44,95,74,.08)' : 'transparent';
+    r.style.borderRadius = r.dataset.c === c ? '6px' : '0';
+  });
+  const detail = $('#stDetail');
+  detail.style.display = 'block';
+  const passed = new Date().getDate();
+  const coef = c === 'mini' ? 1.25 : 0.75;
+  const daily = Array.from({ length: passed }, (_, i) => {
+    const base = (60 + Math.sin(i / 5) * 20) * coef + (i > passed - 10 ? 15 : 0);
+    return Math.max(0, Math.round(base));
+  });
+  const label = c === 'mini' ? '小程序直购' : '微信分享';
+  const color = c === 'mini' ? '#2c5f4a' : '#c08a3e';
+  detail.innerHTML = `<b style="color:${color}">${label} · 本月每日成交（单位：¥ 元 / 日）</b>
+    <div style="margin-top:8px">${svgLine(daily, { label: '日', ylabel: '元', stroke: color })}</div>
+    <small>合计 ¥${daily.reduce((a, x) => a + x, 0).toLocaleString()} · 最高日 ¥${Math.max(...daily)}</small>`;
 }
 
 /* ================= 初始化 ================= */
