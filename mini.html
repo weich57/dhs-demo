@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>乡邻帮 · 大华山大桃</title>
+<style>
+:root {
+  --green: #2c5f4a; --green-2: #3d7a5f; --cream: #f6f4ec; --bg: #f5f6f7;
+  --ink: #22272b; --muted: #8a9291; --hair: #e8e8e6; --gold: #c08a3e; --red: #c0563f;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body { background: #2b2f31; font-family: -apple-system, "PingFang SC", "Helvetica Neue", sans-serif; }
+body, html { height: 100%; }
+
+/* 手机外壳（桌面居中；手机端全屏） */
+.phone {
+  width: 100%; max-width: 430px; height: 100vh; margin: 0 auto;
+  background: var(--bg); position: relative; display: flex; flex-direction: column; overflow: hidden;
+}
+@media (min-width: 500px) {
+  body { display: flex; align-items: center; justify-content: center; }
+  .phone { height: 92vh; border-radius: 36px; box-shadow: 0 30px 80px rgba(0,0,0,.5); border: 10px solid #1b1d1e; }
+}
+
+/* 顶部导航（微信风格） */
+.wx-top { background: #fff; border-bottom: 1px solid var(--hair); flex-shrink: 0; }
+.wx-status { height: 28px; display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font-size: 11px; color: #111; }
+.wx-nav { height: 44px; display: flex; align-items: center; justify-content: center; position: relative; }
+.wx-title { font-size: 16px; font-weight: 600; color: #111; }
+.wx-capsule { position: absolute; right: 12px; display: flex; border: 1px solid #ddd; border-radius: 14px; overflow: hidden; height: 28px; width: 76px; background: rgba(255,255,255,.8); }
+.wx-capsule span { flex: 1; display: flex; align-items: center; justify-content: center; font-size: 12px; color: #333; }
+.wx-capsule span:first-child { border-right: 1px solid #ddd; }
+.wx-back { position: absolute; left: 12px; width: 30px; height: 30px; display: none; align-items: center; justify-content: center; font-size: 20px; color: #333; }
+body.subpage .wx-back { display: flex; }
+
+/* 内容区 */
+.pages { flex: 1; overflow-y: auto; overflow-x: hidden; }
+.page { display: none; min-height: 100%; padding-bottom: 76px; }
+.page.active { display: block; }
+.subpage { display: none; padding-bottom: 96px; min-height: 100%; }
+.subpage.active { display: block; }
+
+/* 底部 tabbar */
+.tabbar {
+  position: absolute; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--hair);
+  display: flex; height: 58px; padding-bottom: 6px; z-index: 50;
+}
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; color: #9aa0a0; font-size: 10px; border: none; background: none; cursor: pointer; }
+.tab svg { width: 22px; height: 22px; }
+.tab.on { color: var(--green); }
+
+/* 通用组件 */
+.card { background: #fff; border-radius: 12px; margin: 12px; padding: 14px; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.sec-h { font-size: 15px; font-weight: 700; color: var(--ink); margin: 16px 14px 4px; display: flex; justify-content: space-between; align-items: baseline; }
+.sec-h small { font-size: 11px; color: var(--muted); font-weight: 400; }
+.btn-main { display: block; width: calc(100% - 28px); margin: 12px 14px; background: var(--green); color: #fff; border: none; border-radius: 12px; padding: 13px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.btn-main:active { opacity: .88; }
+.btn-line { display: block; width: calc(100% - 28px); margin: 8px 14px; background: #fff; color: var(--green); border: 1.5px solid var(--green); border-radius: 12px; padding: 11px; font-size: 15px; font-weight: 600; cursor: pointer; }
+.badge { font-size: 10px; border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+.badge.on { background: rgba(44,95,74,.1); color: var(--green); }
+.badge.gold { background: rgba(192,138,62,.12); color: var(--gold); }
+.badge.grey { background: #f0f1f0; color: var(--muted); }
+.toast { position: fixed; left: 50%; top: 45%; transform: translate(-50%,-50%); background: rgba(0,0,0,.78); color: #fff; font-size: 13px; border-radius: 8px; padding: 12px 18px; z-index: 999; opacity: 0; pointer-events: none; transition: opacity .2s; text-align: center; max-width: 80%; }
+.toast.show { opacity: 1; }
+
+/* ---------- TAB1 大桃 ---------- */
+.hero { margin: 12px; border-radius: 14px; overflow: hidden; position: relative; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
+.hero img { width: 100%; height: 190px; object-fit: cover; display: block; }
+.hero-cap { position: absolute; left: 0; right: 0; bottom: 0; padding: 26px 14px 12px; background: linear-gradient(transparent, rgba(20,32,24,.78)); color: #fff; }
+.hero-cap b { font-size: 16px; display: block; }
+.hero-cap small { font-size: 11px; opacity: .9; }
+.assure { display: flex; gap: 6px; margin: 10px 12px 0; flex-wrap: wrap; }
+.assure span { flex: 1; min-width: 30%; text-align: center; font-size: 10.5px; color: var(--green); background: #fff; border: 1px solid var(--hair); border-radius: 8px; padding: 6px 4px; }
+
+.goods { display: flex; gap: 12px; }
+.goods img { width: 108px; height: 108px; border-radius: 10px; object-fit: cover; flex-shrink: 0; }
+.goods-t { flex: 1; display: flex; flex-direction: column; }
+.goods-t b { font-size: 15px; color: var(--ink); }
+.goods-t p { font-size: 11.5px; color: var(--muted); margin-top: 4px; line-height: 1.5; }
+.goods-p { margin-top: auto; display: flex; align-items: baseline; justify-content: space-between; }
+.goods-p b { color: var(--red); font-size: 19px; font-family: Georgia, serif; }
+.goods-p b small { font-size: 11px; font-weight: 400; }
+.goods-p button { background: var(--green); color: #fff; border: none; border-radius: 16px; font-size: 12px; padding: 7px 14px; cursor: pointer; }
+
+.entry { display: flex; align-items: center; gap: 10px; margin: 12px; background: #fff; border-radius: 12px; padding: 13px 14px; cursor: pointer; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.entry .ic { width: 34px; height: 34px; border-radius: 9px; background: rgba(44,95,74,.09); display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.entry b { font-size: 13.5px; color: var(--ink); }
+.entry small { display: block; font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+.entry .arr { margin-left: auto; color: #c3c8c6; font-size: 18px; }
+.entry .cnt { margin-left: auto; background: var(--red); color: #fff; font-size: 10px; border-radius: 8px; padding: 1px 7px; }
+
+/* ---------- 详情页 ---------- */
+.pd-img { width: 100%; height: 260px; object-fit: cover; display: block; }
+.pd-price { font-size: 24px; color: var(--red); font-family: Georgia, serif; padding: 14px 16px 2px; }
+.pd-price small { font-size: 12px; font-weight: 400; }
+.pd-name { font-size: 17px; font-weight: 700; color: var(--ink); padding: 2px 16px 4px; }
+.pd-sub { font-size: 11.5px; color: var(--muted); padding: 0 16px 8px; }
+.grp { padding: 12px 16px 0; }
+.grp-l { font-size: 12.5px; color: var(--ink); font-weight: 600; margin-bottom: 8px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1px solid var(--hair); background: #fff; border-radius: 8px; padding: 7px 12px; font-size: 12.5px; color: #4a5250; cursor: pointer; }
+.chip.on { border-color: var(--green); color: var(--green); background: rgba(44,95,74,.07); font-weight: 600; }
+.chip small { color: var(--muted); font-size: 10.5px; margin-left: 3px; }
+.chip.on small { color: var(--green); }
+.qty-row { display: flex; align-items: center; gap: 14px; padding: 14px 16px; }
+.qty-row b { font-size: 12.5px; font-weight: 600; }
+.stepper { display: flex; align-items: center; border: 1px solid var(--hair); border-radius: 8px; overflow: hidden; }
+.stepper button { width: 34px; height: 32px; border: none; background: #fff; font-size: 17px; color: var(--green); cursor: pointer; }
+.stepper input { width: 44px; height: 32px; border: none; text-align: center; font-size: 14px; color: var(--ink); background: #fafafa; }
+.fixed-bar { position: absolute; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--hair); padding: 10px 14px 16px; display: flex; align-items: center; gap: 12px; z-index: 40; }
+.fixed-bar .tp { margin-left: auto; font-size: 16px; color: var(--red); font-family: Georgia, serif; font-weight: 700; }
+.fixed-bar button { background: var(--green); color: #fff; border: none; border-radius: 20px; padding: 11px 22px; font-size: 15px; font-weight: 600; cursor: pointer; }
+
+/* ---------- 订单 / 结算 ---------- */
+.order-item { background: #fff; border-radius: 12px; margin: 10px 12px 0; padding: 13px 14px; }
+.order-top { display: flex; justify-content: space-between; align-items: center; padding-bottom: 9px; border-bottom: 1px solid var(--hair); }
+.order-top span { font-size: 11px; color: var(--muted); }
+.order-mid { display: flex; gap: 10px; padding: 10px 0; }
+.order-mid img { width: 56px; height: 56px; border-radius: 8px; object-fit: cover; }
+.order-mid b { font-size: 13.5px; display: block; color: var(--ink); }
+.order-mid small { font-size: 11px; color: var(--muted); }
+.order-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+.order-foot b { color: var(--red); font-size: 14.5px; font-family: Georgia, serif; }
+.kv { display: flex; justify-content: space-between; padding: 9px 0; font-size: 13px; color: #3a4240; border-bottom: 1px dashed var(--hair); }
+.kv:last-of-type { border-bottom: none; }
+.kv b { color: var(--ink); font-weight: 600; }
+.note { background: #f6f4ec; border-radius: 8px; padding: 10px 12px; font-size: 11px; color: #6b6552; line-height: 1.7; margin: 10px 0 0; }
+
+/* ---------- TAB2 货源 ---------- */
+.src-stats { display: flex; gap: 8px; margin: 12px; }
+.src-stats div { flex: 1; background: #fff; border-radius: 10px; padding: 11px 8px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.src-stats b { display: block; font-size: 17px; color: var(--green); font-family: Georgia, serif; }
+.src-stats small { font-size: 10px; color: var(--muted); }
+.src-item { background: #fff; border-radius: 12px; margin: 10px 12px 0; padding: 13px 14px; }
+.src-top { display: flex; justify-content: space-between; align-items: center; }
+.src-top b { font-size: 14px; color: var(--ink); }
+.src-grid { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 9px; }
+.src-grid span { font-size: 11.5px; color: var(--muted); }
+.src-grid span b { color: #3a4240; font-weight: 600; margin-left: 3px; }
+.trace { margin: 12px; border-radius: 14px; background: linear-gradient(135deg, #2c5f4a, #1e4435); color: #fff; padding: 16px; cursor: pointer; }
+.trace b { font-size: 15px; display: block; }
+.trace small { font-size: 11px; opacity: .85; display: block; margin-top: 4px; line-height: 1.6; }
+.trace .go { float: right; background: rgba(255,255,255,.16); border-radius: 16px; font-size: 11px; padding: 6px 12px; }
+
+/* 表单 */
+.form { padding: 6px 16px 0; }
+.f-row { display: flex; align-items: center; padding: 12px 0; border-bottom: 1px solid var(--hair); gap: 12px; }
+.f-row label { width: 84px; font-size: 13px; color: var(--ink); font-weight: 600; flex-shrink: 0; }
+.f-row input, .f-row select { flex: 1; border: 1px solid var(--hair); border-radius: 8px; padding: 8px 10px; font-size: 13px; color: var(--ink); background: #fff; -webkit-appearance: none; }
+.f-row input:focus, .f-row select:focus { outline: 1px solid var(--green); }
+.f-tip { font-size: 10.5px; color: var(--muted); margin-top: 6px; }
+.switch { position: relative; width: 44px; height: 25px; background: #dcdfe0; border-radius: 13px; transition: .2s; flex-shrink: 0; margin-left: auto; cursor: pointer; }
+.switch.on { background: var(--green); }
+.switch i { position: absolute; top: 2px; left: 2px; width: 21px; height: 21px; background: #fff; border-radius: 50%; transition: .2s; }
+.switch.on i { left: 21px; }
+
+/* 溯源 */
+.trace-code { display: flex; gap: 8px; margin: 12px; }
+.trace-code input { flex: 1; border: 1px solid var(--hair); border-radius: 10px; padding: 10px 12px; font-size: 13px; letter-spacing: 1px; }
+.trace-code input:focus { outline: 1px solid var(--green); }
+.trace-code button { background: var(--green); color: #fff; border: none; border-radius: 10px; padding: 0 18px; font-size: 13px; font-weight: 600; cursor: pointer; }
+.tl { padding: 4px 0 0; }
+.tl-i { display: flex; gap: 12px; padding: 10px 0; }
+.tl-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); margin-top: 4px; position: relative; flex-shrink: 0; }
+.tl-i:not(:last-child) .tl-dot::after { content: ""; position: absolute; top: 12px; left: 4px; width: 1.5px; height: 30px; background: var(--hair); }
+.tl-i b { font-size: 13px; color: var(--ink); display: block; }
+.tl-i small { font-size: 10.5px; color: var(--muted); display: block; margin-top: 2px; }
+.photo-box { display: flex; gap: 8px; margin-top: 8px; }
+.photo-box div { flex: 1; height: 72px; background: #f0f1ef; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 10px; color: var(--muted); border: 1px dashed #d5d8d4; }
+
+/* ---------- TAB3 数据 ---------- */
+.kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 12px; }
+.kpis div { background: #fff; border-radius: 10px; padding: 10px 6px; text-align: center; box-shadow: 0 1px 2px rgba(0,0,0,.03); }
+.kpis b { display: block; font-size: 15px; color: var(--green); font-family: Georgia, serif; }
+.kpis small { font-size: 9.5px; color: var(--muted); }
+.legend { display: flex; gap: 14px; font-size: 10.5px; color: var(--muted); padding: 6px 16px 0; }
+.legend i { display: inline-block; width: 12px; height: 3px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.lg-a { background: #2c5f4a; } .lg-b { background: #c08a3e; }
+.bars { padding: 8px 0 0; }
+.bar-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; }
+.bar-row span { width: 58px; font-size: 12px; color: #3a4240; text-align: right; }
+.bar-track { flex: 1; height: 14px; background: #f0f1ef; border-radius: 7px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 7px; background: var(--green); }
+.bar-row small { width: 40px; font-size: 11px; color: var(--muted); }
+.chan { padding: 10px 0 0; }
+.chan-row { padding: 8px 0; }
+.chan-row .t { display: flex; justify-content: space-between; font-size: 12px; color: #3a4240; margin-bottom: 5px; }
+.chan-row .t b { color: var(--green); }
+.feed { padding: 6px 0 0; }
+.feed-i { display: flex; justify-content: space-between; padding: 8px 0; font-size: 12px; color: #4a5250; border-bottom: 1px dashed var(--hair); }
+.feed-i small { color: var(--muted); font-size: 10.5px; }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <div class="wx-top">
+    <div class="wx-status"><span>9:41</span><span>乡邻帮 · 大华山大桃</span><span>100%</span></div>
+    <div class="wx-nav">
+      <div class="wx-back" id="backBtn">‹</div>
+      <div class="wx-title" id="navTitle">大华山大桃</div>
+      <div class="wx-capsule"><span>•••</span><span>◉</span></div>
+    </div>
+  </div>
+
+  <div class="pages" id="pages">
+
+    <!-- ============ TAB1 大桃（首页） ============ -->
+    <div class="page active" id="pg-home">
+      <div class="hero">
+        <img src="assets/peach-main.jpg" alt="大华山鲜桃">
+        <div class="hero-cap">
+          <b>平谷区大华山村 · 村集体店</b>
+          <small>4600 亩桃园 · 当日采摘当日发</small>
+        </div>
+      </div>
+      <div class="assure">
+        <span>货款银行托管</span><span>分拣点验货留证</span><span>坏果包赔</span>
+      </div>
+
+      <div class="card goods" onclick="openPage('detail')">
+        <img src="assets/peach-main.jpg" alt="大华山鲜桃">
+        <div class="goods-t">
+          <b>大华山鲜桃 · 五种桃型任选</b>
+          <p>白桃 / 黄桃 / 油桃 / 蟠桃 / 油蟠桃<br>12 装 · 9 装 · 6 装 · 现摘现发</p>
+          <div class="goods-p">
+            <b><small>¥</small>39<small> 起/箱</small></b>
+            <button onclick="event.stopPropagation();openPage('detail')">立即选购</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="entry" onclick="openPage('orders')">
+        <div class="ic">📋</div>
+        <div><b>我的订单</b><small>查看发货进度与放款状态</small></div>
+        <span class="cnt" id="ordCnt" hidden>0</span>
+        <span class="arr">›</span>
+      </div>
+
+      <div class="card">
+        <b style="font-size:13.5px">购买保障</b>
+        <div class="kv"><span>资金安全</span><b>货款进银行存管专户，验收分批放款</b></div>
+        <div class="kv"><span>发货验货</span><b>村分拣点统一过磅、封箱、拍照留证</b></div>
+        <div class="kv"><span>坏果赔付</span><b>开箱拍照，24 小时内从托管尾款赔</b></div>
+        <div class="kv"><span>一物一码</span><b>每箱专属箱码，扫码查货源与分拣记录</b></div>
+      </div>
+    </div>
+
+    <!-- ============ TAB2 货源 ============ -->
+    <div class="page" id="pg-source">
+      <div class="sec-h">今日货源<small id="srcDate"></small></div>
+      <div class="src-stats">
+        <div><b id="stFarmers">5</b><small>在售农户（户）</small></div>
+        <div><b id="stJin">26,400</b><small>可售量（斤）</small></div>
+        <div><b id="stHelp">2</b><small>帮卖中（单）</small></div>
+      </div>
+
+      <div class="trace" onclick="openPage('trace')">
+        <span class="go">扫码 / 输箱码</span>
+        <b>一物一码 · 查这箱桃的货源</b>
+        <small>扫箱上的码或输入箱码，能看到是哪户农户、哪块地、哪天早上采的、几点分拣封箱的。</small>
+      </div>
+
+      <div class="btn-line" onclick="openPage('publish')">＋ 发布我的货源</div>
+
+      <div class="sec-h">货源列表<small>村集体店按订单就近调配</small></div>
+      <div id="srcList"></div>
+    </div>
+
+    <!-- ============ TAB3 数据 ============ -->
+    <div class="page" id="pg-stats">
+      <div class="sec-h">本月经营数据<small id="stRange"></small></div>
+      <div class="kpis">
+        <div><b id="kAmt">18.6万</b><small>本月成交</small></div>
+        <div><b id="kOrd">403</b><small>订单（单）</small></div>
+        <div><b id="kFarm">5</b><small>在售农户</small></div>
+        <div><b id="kBad">1.8%</b><small>坏果率</small></div>
+      </div>
+
+      <div class="card">
+        <b style="font-size:13.5px">每日成交走势</b>
+        <div id="trendChart"></div>
+        <div class="legend"><span><i class="lg-a"></i>小程序直购</span><span><i class="lg-b"></i>微信分享链接</span></div>
+      </div>
+
+      <div class="card">
+        <b style="font-size:13.5px">品种成交占比</b>
+        <div class="bars" id="varietyBars"></div>
+      </div>
+
+      <div class="card">
+        <b style="font-size:13.5px">下单渠道分布</b>
+        <div class="chan" id="chanBox"></div>
+      </div>
+
+      <div class="card">
+        <b style="font-size:13.5px">货源动态</b>
+        <div class="feed" id="feedBox"></div>
+      </div>
+    </div>
+
+    <!-- ============ 二级页：商品详情 ============ -->
+    <div class="subpage" id="sp-detail">
+      <img class="pd-img" id="pdImg" src="assets/peach-main.jpg" alt="大华山鲜桃">
+      <div class="pd-price"><small>¥</small><span id="pdPrice">78</span><small> /箱</small></div>
+      <div class="pd-name">大华山鲜桃 · <span id="pdVName">白桃</span></div>
+      <div class="pd-sub">当日采摘当日发 · 分拣点验货留证 · 坏果包赔</div>
+
+      <div class="grp">
+        <div class="grp-l">桃型</div>
+        <div class="chips" id="vChips"></div>
+      </div>
+      <div class="grp">
+        <div class="grp-l">规格</div>
+        <div class="chips" id="sChips"></div>
+      </div>
+      <div class="qty-row">
+        <b>数量</b>
+        <div class="stepper">
+          <button onclick="chgQty(-1)">−</button>
+          <input id="qty" value="1" readonly>
+          <button onclick="chgQty(1)">＋</button>
+        </div>
+        <small style="color:var(--muted);font-size:11px;margin-left:auto">共 <span id="pdTotalW">12</span> 斤</small>
+      </div>
+      <div class="fixed-bar">
+        <span style="font-size:11px;color:var(--muted)">合计</span>
+        <span class="tp">¥ <span id="pdTotal">78</span></span>
+        <button onclick="openPage('checkout', {from:'detail'})">立即购买</button>
+      </div>
+    </div>
+
+    <!-- ============ 二级页：结算 ============ -->
+    <div class="subpage" id="sp-checkout">
+      <div class="card">
+        <b style="font-size:13.5px">收货信息</b>
+        <div class="kv"><span>收货人</span><b>张女士 138****6688</b></div>
+        <div class="kv"><span>地址</span><b style="font-weight:400;text-align:right">北京市朝阳区望京街道 ×× 号院 6 号楼 2 单元</b></div>
+      </div>
+      <div class="card">
+        <div class="order-mid" style="padding:0 0 8px">
+          <img src="assets/peach-main.jpg">
+          <div>
+            <b id="ckName">大华山鲜桃 · 白桃 12 装</b>
+            <small id="ckSpec">当日采摘当日发</small>
+            <small id="ckQty">× 1</small>
+          </div>
+          <b style="margin-left:auto;color:var(--red);font-family:Georgia,serif;font-size:15px">¥<span id="ckAmt">78</span></b>
+        </div>
+        <div class="kv"><span>货款</span><b>¥ <span id="ckAmt2">78</span></b></div>
+        <div class="kv"><span>运费</span><b>包邮（京津冀）</b></div>
+        <div class="kv"><span>应付</span><b style="color:var(--red)">¥ <span id="ckAmt3">78</span></b></div>
+        <div class="note">货款由微信支付直接进入银行存管专户：分拣验货通过放 20%，你确认收货放 60%，售后期满放最后 20%。发现坏果拍照提交，24 小时内从尾款赔付。</div>
+      </div>
+      <div class="fixed-bar">
+        <span style="font-size:11px;color:var(--muted)">应付</span>
+        <span class="tp">¥ <span id="ckAmt4">78</span></span>
+        <button id="payBtn" onclick="doPay()">微信支付</button>
+      </div>
+    </div>
+
+    <!-- ============ 二级页：订单列表 ============ -->
+    <div class="subpage" id="sp-orders">
+      <div id="ordList"></div>
+      <div id="ordEmpty" class="card" style="text-align:center;color:var(--muted);font-size:12.5px;display:none">还没有订单</div>
+    </div>
+
+    <!-- ============ 二级页：发布货源 ============ -->
+    <div class="subpage" id="sp-publish">
+      <div class="card">
+        <div class="form">
+          <div class="f-row"><label>桃型</label>
+            <select id="fVariety">
+              <option>白桃</option><option>黄桃</option><option>油桃</option><option>蟠桃</option><option>油蟠桃</option>
+            </select>
+          </div>
+          <div class="f-row"><label>数量（斤）</label><input id="fJin" type="number" placeholder="如 3000"></div>
+          <div class="f-row"><label>定价（元/斤）</label><input id="fPrice" type="number" step="0.1" placeholder="如 5.4"></div>
+          <div class="f-row"><label>可采日期</label><input id="fDate" type="date"></div>
+          <div class="f-row"><label>地块</label><input id="fLand" placeholder="如 东坡 3 区"></div>
+          <div class="f-row"><label>找主播帮卖</label>
+            <span style="font-size:11.5px;color:var(--muted)" id="fHelpTxt">自己卖</span>
+            <div class="switch" id="fHelp" onclick="this.classList.toggle('on');helpFlip()"></div>
+          </div>
+          <div class="f-row" id="fComRow" style="display:none"><label>帮卖佣金</label>
+            <select id="fCom"><option value="10">10%</option><option value="15" selected>15%</option><option value="20">20%</option></select>
+          </div>
+          <p class="f-tip">发布后货源进入村集体店货架，买家下单与主播帮卖共用同一货源池；售出货款按银行托管分批放款。</p>
+        </div>
+      </div>
+      <div class="btn-main" onclick="doPublish()">发布货源</div>
+    </div>
+
+    <!-- ============ 二级页：扫码溯源 ============ -->
+    <div class="subpage" id="sp-trace">
+      <div class="trace-code">
+        <input id="codeInput" placeholder="输入箱码，如 DHS-tao1208" value="DHS-tao1208">
+        <button onclick="doTrace()">查询</button>
+      </div>
+      <div class="card" id="traceBox" style="display:none">
+        <b style="font-size:14px">箱码 <span id="trCode"></span></b>
+        <div class="tl" id="trTl"></div>
+        <b style="font-size:12.5px;display:block;margin-top:12px">分拣留证</b>
+        <div class="photo-box">
+          <div>过磅照 · 已存档</div><div>封箱照 · 已存档</div><div>装车照 · 已存档</div>
+        </div>
+        <div class="note">本箱货款在银行存管专户中，验收通过分批放款；坏果拍照提交，24 小时内从托管尾款赔付。</div>
+      </div>
+      <div class="card" id="traceMiss" style="display:none;text-align:center;color:var(--muted);font-size:12.5px">未查到该箱码，请核对箱子侧面喷码</div>
+    </div>
+
+  </div>
+
+  <div class="tabbar">
+    <button class="tab on" data-tab="home" onclick="switchTab('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="13.5" r="6.5"/><path d="M12 7c0-2.5 1.8-4 4-4-.3 2.6-1.8 4-4 4Z" fill="currentColor" stroke="none"/><path d="M12 7c0-2.5-1.8-4-4-4 .3 2.6 1.8 4 4 4Z" fill="currentColor" stroke="none"/></svg>
+      大桃
+    </button>
+    <button class="tab" data-tab="source" onclick="switchTab('source')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M4 8.5 12 4l8 4.5v7L12 20l-8-4.5v-7Z"/><path d="M4 8.5 12 13l8-4.5M12 13v7"/></svg>
+      货源
+    </button>
+    <button class="tab" data-tab="stats" onclick="switchTab('stats')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 20V12M12 20V5M19 20v-5"/></svg>
+      数据
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= 基础 ================= */
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => document.querySelectorAll(s);
+let toastTimer = null;
+function toast(msg, ms = 2200) {
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), ms);
+}
+function todayStr() { return new Date().toISOString().slice(0, 10); }
+
+/* ================= Tab 与二级页 ================= */
+const TITLES = { home: '大华山大桃', source: '货源', stats: '经营数据' };
+const SUB_TITLES = { detail: '商品详情', checkout: '确认订单', orders: '我的订单', publish: '发布货源', trace: '一物一码溯源' };
+const pageStack = [];
+
+function switchTab(name) {
+  closeSub();
+  $$('.page').forEach((p) => p.classList.toggle('active', p.id === 'pg-' + name));
+  $$('.tab').forEach((t) => t.classList.toggle('on', t.dataset.tab === name));
+  $('#navTitle').textContent = TITLES[name];
+  if (name === 'stats') renderStats();
+  if (name === 'source') renderSource();
+  if (name === 'home') renderOrdCnt();
+}
+
+function openPage(name) {
+  const sp = $('#sp-' + name);
+  if (!sp) return;
+  pageStack.push(name);
+  $$('.page').forEach((p) => p.classList.remove('active'));
+  sp.classList.add('active');
+  $('#navTitle').textContent = SUB_TITLES[name] || name;
+  document.body.classList.add('subpage');
+  document.getElementById('pages').scrollTop = 0;
+  if (name === 'orders') renderOrders();
+}
+function closeSub() {
+  const name = pageStack.pop();
+  if (!name) return;
+  $('#sp-' + name).classList.remove('active');
+  document.body.classList.remove('subpage');
+}
+$('#backBtn').addEventListener('click', () => {
+  if (pageStack.length > 1) {
+    const cur = pageStack.pop();
+    $('#sp-' + cur).classList.remove('active');
+    const prev = pageStack[pageStack.length - 1];
+    $('#sp-' + prev).classList.add('active');
+    $('#navTitle').textContent = SUB_TITLES[prev];
+  } else {
+    closeSub();
+    const active = document.querySelector('.page.active');
+    const tab = active ? active.id.replace('pg-', '') : 'home';
+    $('#navTitle').textContent = TITLES[tab];
+  }
+  document.getElementById('pages').scrollTop = 0;
+});
+
+/* ================= 商品与下单 ================= */
+const VARIETIES = [
+  { name: '白桃', add: 0, note: '清甜脆爽' },
+  { name: '黄桃', add: 4, note: '金黄多汁' },
+  { name: '油桃', add: 3, note: '光亮甜脆' },
+  { name: '蟠桃', add: 6, note: '扁圆浓甜' },
+  { name: '油蟠桃', add: 8, note: '香甜稀有' }
+];
+const SPECS = [
+  { name: '12 装', base: 78, jin: 12 },
+  { name: '9 装', base: 59, jin: 9 },
+  { name: '6 装', base: 39, jin: 6 }
+];
+let selV = 0, selS = 0, qty = 1;
+
+function curPrice() { return SPECS[selS].base + VARIETIES[selV].add; }
+function curTotal() { return curPrice() * qty; }
+
+function renderDetail() {
+  $('#vChips').innerHTML = VARIETIES.map((v, i) =>
+    `<span class="chip${i === selV ? ' on' : ''}" onclick="pickV(${i})">${v.name}<small>${v.add ? '+' + v.add : '基础款'}</small></span>`).join('');
+  $('#sChips').innerHTML = SPECS.map((s, i) =>
+    `<span class="chip${i === selS ? ' on' : ''}" onclick="pickS(${i})">${s.name}<small>¥${s.base + VARIETIES[selV].add}</small></span>`).join('');
+  $('#pdVName').textContent = VARIETIES[selV].name;
+  $('#pdPrice').textContent = curPrice();
+  $('#pdTotal').textContent = curTotal();
+  $('#pdTotalW').textContent = SPECS[selS].jin * qty;
+}
+function pickV(i) { selV = i; renderDetail(); }
+function pickS(i) { selS = i; renderDetail(); }
+function chgQty(d) {
+  qty = Math.min(99, Math.max(1, qty + d));
+  $('#qty').value = qty;
+  $('#pdTotal').textContent = curTotal();
+  $('#pdTotalW').textContent = SPECS[selS].jin * qty;
+}
+
+function renderCheckout() {
+  const name = '大华山鲜桃 · ' + VARIETIES[selV].name + ' ' + SPECS[selS].name;
+  $('#ckName').textContent = name;
+  $('#ckQty').textContent = '× ' + qty;
+  ['ckAmt', 'ckAmt2', 'ckAmt3', 'ckAmt4'].forEach((id) => $('#' + id).textContent = curTotal());
+}
+
+function doPay() {
+  const btn = $('#payBtn');
+  btn.textContent = '支付中…';
+  btn.disabled = true;
+  setTimeout(() => {
+    btn.textContent = '微信支付';
+    btn.disabled = false;
+    const o = {
+      id: 'DHS' + Date.now().toString().slice(-8),
+      name: '大华山鲜桃 · ' + VARIETIES[selV].name + ' ' + SPECS[selS].name,
+      qty, amt: curTotal(),
+      time: new Date().toLocaleString('zh-CN', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' }),
+      status: 0
+    };
+    const list = load('xlb_mini_orders', []);
+    list.unshift(o);
+    save('xlb_mini_orders', list);
+    pageStack.length = 0;
+    $$('.subpage').forEach((s) => s.classList.remove('active'));
+    document.body.classList.remove('subpage');
+    switchTab('home');
+    toast('支付成功 · 货款已进入银行存管专户\n订单可在「我的订单」查看', 3200);
+    renderOrdCnt();
+  }, 900);
+}
+
+/* ================= 订单 ================= */
+const STAGES = [
+  { t: '已支付 · 货款托管中', c: 'on' },
+  { t: '分拣点验货中', c: 'gold' },
+  { t: '已发货', c: 'gold' },
+  { t: '已完成 · 货款分批放清', c: 'grey' }
+];
+const SEED_ORDERS = [
+  { id: 'DHS20261202A', name: '大华山鲜桃 · 黄桃 12 装', qty: 2, amt: 164, time: '12-02 10:24', status: 3 },
+  { id: 'DHS20261128B', name: '大华山鲜桃 · 白桃 9 装', qty: 1, amt: 59, time: '11-28 16:40', status: 2 },
+  { id: 'DHS20261125C', name: '大华山鲜桃 · 蟠桃 6 装', qty: 3, amt: 135, time: '11-25 09:12', status: 1 },
+  { id: 'DHS20261122D', name: '大华山鲜桃 · 油桃 12 装', qty: 1, amt: 81, time: '11-22 14:05', status: 0 }
+];
+function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+
+function allOrders() { return load('xlb_mini_orders', []).concat(SEED_ORDERS); }
+
+function renderOrders() {
+  const list = allOrders();
+  $('#ordEmpty').style.display = list.length ? 'none' : 'block';
+  $('#ordList').innerHTML = list.map((o) => {
+    const st = STAGES[o.status] || STAGES[0];
+    return `<div class="order-item">
+      <div class="order-top"><span>${o.id}</span><span class="badge ${st.c}">${st.t}</span></div>
+      <div class="order-mid">
+        <img src="assets/peach-main.jpg">
+        <div><b>${o.name}</b><small>× ${o.qty} · ${o.time}</small></div>
+      </div>
+      <div class="order-foot"><span>货款银行托管 · 验收分批放款</span><b>¥${o.amt}</b></div>
+    </div>`;
+  }).join('');
+}
+function renderOrdCnt() {
+  const n = load('xlb_mini_orders', []).length;
+  const el = $('#ordCnt');
+  el.hidden = !n;
+  el.textContent = n;
+}
+
+/* ================= 货源 ================= */
+const SEED_SRC = [
+  { farmer: '王建国', v: '白桃', jin: 3000, price: 5.4, date: '今日可采', land: '东坡 3 区', help: true, com: 15, state: 'on' },
+  { farmer: '刘桂英', v: '黄桃', jin: 2600, price: 5.8, date: '明日可采', land: '南洼 2 区', help: true, com: 20, state: 'on' },
+  { farmer: '张长顺', v: '油桃', jin: 4200, price: 5.0, date: '今日可采', land: '西梁 1 区', help: false, com: 0, state: 'on' },
+  { farmer: '李秀梅', v: '蟠桃', jin: 1800, price: 6.6, date: '后日可采', land: '东坡 3 区', help: false, com: 0, state: 'on' },
+  { farmer: '赵德山', v: '油蟠桃', jin: 900, price: 7.2, date: '今日可采', land: '北坡 5 区', help: false, com: 0, state: 'done' }
+];
+function allSrc() { return load('xlb_mini_shelf', []).concat(SEED_SRC); }
+
+function renderSource() {
+  $('#srcDate').textContent = todayStr();
+  const list = allSrc();
+  const on = list.filter((s) => s.state === 'on');
+  $('#stFarmers').textContent = new Set(on.map((s) => s.farmer)).size;
+  $('#stJin').textContent = on.reduce((a, s) => a + s.jin, 0).toLocaleString();
+  $('#stHelp').textContent = on.filter((s) => s.help).length;
+  $('#srcList').innerHTML = list.map((s) => `
+    <div class="src-item">
+      <div class="src-top">
+        <b>${s.farmer} · ${s.v}</b>
+        <span class="badge ${s.state === 'on' ? 'on' : 'grey'}">${s.state === 'on' ? '在售' : '已订完'}</span>
+      </div>
+      <div class="src-grid">
+        <span>数量<b>${s.jin.toLocaleString()} 斤</b></span>
+        <span>定价<b>¥${s.price}/斤</b></span>
+        <span>采收<b>${s.date}</b></span>
+        <span>地块<b>${s.land}</b></span>
+        ${s.help ? `<span>帮卖<b>佣金 ${s.com}%</b></span>` : ''}
+      </div>
+    </div>`).join('');
+}
+
+let helpOn = false;
+function helpFlip() {
+  helpOn = $('#fHelp').classList.contains('on');
+  $('#fHelpTxt').textContent = helpOn ? '主播帮卖（按成交计佣）' : '自己卖';
+  $('#fComRow').style.display = helpOn ? 'flex' : 'none';
+}
+function doPublish() {
+  const jin = +($('#fJin').value || 0);
+  const price = +($('#fPrice').value || 0);
+  const date = $('#fDate').value || '今日可采';
+  const land = ($('#fLand').value || '').trim();
+  if (!jin || jin <= 0) { toast('请填写数量（斤）'); return; }
+  if (!price || price <= 0) { toast('请填写定价（元/斤）'); return; }
+  if (!land) { toast('请填写地块，一物一码溯源要用'); return; }
+  const item = {
+    farmer: '我（演示账号）', v: $('#fVariety').value, jin, price,
+    date: date === todayStr() ? '今日可采' : date, land,
+    help: helpOn, com: helpOn ? +$('#fCom').value : 0, state: 'on'
+  };
+  const list = load('xlb_mini_shelf', []);
+  list.unshift(item);
+  save('xlb_mini_shelf', list);
+  ['#fJin', '#fPrice', '#fLand'].forEach((s) => $(s).value = '');
+  pageStack.length = 0;
+  $$('.subpage').forEach((s) => s.classList.remove('active'));
+  document.body.classList.remove('subpage');
+  switchTab('source');
+  toast('货源已发布 · 已进入村集体店货架', 2600);
+}
+
+/* ================= 一物一码溯源 ================= */
+const TRACE_DB = {
+  'DHS-tao1208': [
+    ['06:30 采摘', '王建国 · 东坡 3 区 · 人工采选八成熟'],
+    ['09:12 分拣过磅', '村分拣点 · 验货员 刘志强 · 净重 12.3 斤'],
+    ['09:20 封箱贴码', '标准冷链箱 · 箱码绑定本批货源'],
+    ['15:40 冷链发出', '当日采摘当日发 · 京津冀次日达']
+  ],
+  'DHS-tao1122': [
+    ['07:10 采摘', '刘桂英 · 南洼 2 区 · 人工采选'],
+    ['10:05 分拣过磅', '村分拣点 · 验货员 刘志强 · 净重 11.8 斤'],
+    ['10:12 封箱贴码', '标准冷链箱'],
+    ['16:20 冷链发出', '次日达']
+  ]
+};
+function doTrace() {
+  const code = ($('#codeInput').value || '').trim().toUpperCase();
+  const rec = TRACE_DB[code];
+  $('#traceBox').style.display = rec ? 'block' : 'none';
+  $('#traceMiss').style.display = rec ? 'none' : 'block';
+  if (!rec) return;
+  $('#trCode').textContent = code;
+  $('#trTl').innerHTML = rec.map((r) => `
+    <div class="tl-i"><div class="tl-dot"></div><div><b>${r[0]}</b><small>${r[1]}</small></div></div>`).join('');
+}
+
+/* ================= 数据统计 ================= */
+function monthDaily() {
+  const now = new Date();
+  const days = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const passed = Math.min(now.getDate(), days);
+  const arr = [];
+  let sum = 0;
+  for (let i = 0; i < days; i++) {
+    const wave = Math.sin(i / 3.1) * 0.28 + 1;
+    const wk = [0, 6].includes(new Date(now.getFullYear(), now.getMonth(), i + 1).getDay()) ? 1.25 : 1;
+    let a = +(0.55 * wave * wk).toFixed(2);
+    if (i >= passed) a = 0;
+    const mini = +(a * 0.62).toFixed(2), share = +(a * 0.38).toFixed(2);
+    sum += a;
+    arr.push({ d: (i + 1) + '日', mini, share });
+  }
+  return { arr, sum, passed };
+}
+
+function svgLine(data) {
+  const W = 380, H = 150, padL = 30, padT = 12, padB = 22;
+  const iw = W - padL - 6, ih = H - padT - padB;
+  const max = Math.max(...data.map((d) => d.mini + d.share)) * 1.18 || 1;
+  const x = (i) => padL + (data.length === 1 ? iw / 2 : (i / (data.length - 1)) * iw);
+  const y = (v) => padT + ih - (v / max) * ih;
+  let g = '';
+  for (let i = 0; i <= 3; i++) {
+    const gy = padT + (ih / 3) * i;
+    g += `<line x1="${padL}" y1="${gy}" x2="${W - 6}" y2="${gy}" stroke="#eceeea" stroke-width="1"/>`;
+    g += `<text x="${padL - 4}" y="${gy + 3}" text-anchor="end" font-size="8" fill="#98a096">${(max * (1 - i / 3)).toFixed(1)}</text>`;
+  }
+  [['mini', '#2c5f4a'], ['share', '#c08a3e']].forEach(([k, c]) => {
+    const pts = data.map((d, i) => `${x(i)},${y(d[k])}`).join(' ');
+    g += `<polyline points="${pts}" fill="none" stroke="${c}" stroke-width="1.8" stroke-linejoin="round"/>`;
+  });
+  const step = Math.ceil(data.length / 8);
+  data.forEach((d, i) => {
+    if (i % step === 0 || i === data.length - 1)
+      g += `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="8" fill="#98a096">${d.d}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" style="display:block;margin-top:8px">${g}</svg>`;
+}
+
+function renderStats() {
+  const { arr, sum, passed } = monthDaily();
+  const myOrders = load('xlb_mini_orders', []);
+  const myAmt = myOrders.reduce((a, o) => a + o.amt, 0);
+  const amtWan = +(sum + myAmt / 10000).toFixed(1);
+  const totalOrders = Math.round((sum + myAmt / 10000) * 10000 / 46);
+  $('#kAmt').textContent = amtWan + '万';
+  $('#kOrd').textContent = (totalOrders + myOrders.length).toLocaleString();
+  const onSrc = allSrc().filter((s) => s.state === 'on');
+  $('#kFarm').textContent = new Set(onSrc.map((s) => s.farmer)).size;
+  const d = new Date();
+  $('#stRange').textContent = d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 · 已过 ' + passed + ' 天';
+
+  $('#trendChart').innerHTML = svgLine(arr);
+
+  const V = [
+    ['白桃', 45], ['黄桃', 20], ['油桃', 18], ['蟠桃', 12], ['油蟠桃', 5]
+  ];
+  $('#varietyBars').innerHTML = V.map(([n, p]) => `
+    <div class="bar-row"><span>${n}</span><div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div><small>${p}%</small></div>`).join('');
+
+  const miniPct = 62;
+  $('#chanBox').innerHTML = `
+    <div class="chan-row"><div class="t"><span>小程序直购</span><b>${miniPct}%</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${miniPct}%;background:#2c5f4a"></div></div></div>
+    <div class="chan-row"><div class="t"><span>微信分享链接</span><b>${100 - miniPct}%</b></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${100 - miniPct}%;background:#c08a3e"></div></div></div>`;
+
+  const feed = [
+    ['王建国 · 白桃 3,000 斤 · 东坡 3 区', '今日 08:12'],
+    ['刘桂英 · 黄桃 2,600 斤 · 南洼 2 区', '今日 07:46'],
+    ['张长顺 · 油桃 4,200 斤 · 西梁 1 区', '昨日 16:30']
+  ];
+  $('#feedBox').innerHTML = feed.map(([t, tm]) => `<div class="feed-i"><span>${t}</span><small>${tm}</small></div>`).join('');
+}
+
+/* ================= 初始化 ================= */
+renderDetail();
+renderOrdCnt();
+</script>
+</body>
+</html>
